@@ -543,5 +543,40 @@ document.addEventListener("DOMContentLoaded", (event) => {
       }
     });
 
+    //패널 안의 이미지들을 하나씩 다른 preset으로 등장
+    caseImages.forEach((caseImage, imageIndex) => {
+      //랜덤 시작점과 패널/이미지 순서를 섞어 사용할 preset 번호를 만든다
+      const presetIndex = (imageMotionOffset + articleIndex + imageIndex) % imageMotionPresets.length;
+      //실제로 적용할 모션 preset을 꺼낸다
+      const preset = imageMotionPresets[presetIndex];
+      //css에 이미 잡힌 기본 회전값을 읽어둔다
+      const baseRotate = parseFloat(gsap.getProperty(caseImage, 'rotate')) || 0;
+      gsap.fromTo(caseImage, {
+        x: preset.x,
+        y: preset.y,
+        opacity: 0,
+        scale: preset.scale,
+        rotate: baseRotate + preset.rotate,
+        filter: preset.filter,
+      }, {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        rotate: baseRotate,
+        filter: 'blur(0px)',
+        delay: imageIndex * 0.08,
+        duration: preset.duration,
+        ease: preset.ease,
+        scrollTrigger: {
+          trigger: article,
+          containerAnimation: horizontalTween,
+          //이미지 순서가 뒤로 갈수록 조금 더 늦게 시작한다
+          start: `left ${70 - imageIndex * 6}%`,
+          // 뒤로 스크롤하면 이미지를 다시 숨긴다.
+          toggleActions: 'play none none reverse',
+        }
+      })
+    })
   });
 });//end
